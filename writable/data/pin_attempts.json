@@ -1,0 +1,254 @@
+{
+    "tenant:1": {
+        "tenant_id": "1",
+        "email": "xyron.sandigan15@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:xyron.sandigan15@gmail.com": {
+        "tenant_id": "1",
+        "email": "xyron.sandigan15@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:3": {
+        "tenant_id": "3",
+        "email": "metch@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:metch@gmail.com": {
+        "tenant_id": "3",
+        "email": "metch@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:5": {
+        "tenant_id": "5",
+        "email": "kim@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:kim@gmail.com": {
+        "tenant_id": "5",
+        "email": "kim@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:6": {
+        "tenant_id": "6",
+        "email": "laramae@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-07 11:19:18",
+        "updated_at": "2026-04-07 11:16:18"
+    },
+    "email:laramae@gmail.com": {
+        "tenant_id": "6",
+        "email": "laramae@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-07 11:19:18",
+        "updated_at": "2026-04-07 11:16:18"
+    },
+    "tenant:11": {
+        "tenant_id": "11",
+        "email": "sam@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:sam@gmail.com": {
+        "tenant_id": "11",
+        "email": "sam@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:13": {
+        "tenant_id": "13",
+        "email": "vincent@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:vincent@gmail.com": {
+        "tenant_id": "13",
+        "email": "vincent@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:14": {
+        "tenant_id": "14",
+        "email": "jd@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:jd@gmail.com": {
+        "tenant_id": "14",
+        "email": "jd@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:15": {
+        "tenant_id": "15",
+        "email": "xykie@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:xykie@gmail.com": {
+        "tenant_id": "15",
+        "email": "xykie@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:16": {
+        "tenant_id": "16",
+        "email": "auron18@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:auron18@gmail.com": {
+        "tenant_id": "16",
+        "email": "auron18@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:17": {
+        "tenant_id": "17",
+        "email": "edmar@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:edmar@gmail.com": {
+        "tenant_id": "17",
+        "email": "edmar@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:19": {
+        "tenant_id": "19",
+        "email": "allan@gmail.com",
+        "failed_attempts": 0,
+        "locked_until": null,
+        "updated_at": "2026-10-14 00:09:39"
+    },
+    "email:allan@gmail.com": {
+        "tenant_id": "19",
+        "email": "allan@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:20": {
+        "tenant_id": "20",
+        "email": "soydelz@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:soydelz@gmail.com": {
+        "tenant_id": "20",
+        "email": "soydelz@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:21": {
+        "tenant_id": "21",
+        "email": "jaja@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:jaja@gmail.com": {
+        "tenant_id": "21",
+        "email": "jaja@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:23": {
+        "tenant_id": "23",
+        "email": "sarip@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:sarip@gmail.com": {
+        "tenant_id": "23",
+        "email": "sarip@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:24": {
+        "tenant_id": "24",
+        "email": "laira@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:laira@gmail.com": {
+        "tenant_id": "24",
+        "email": "laira@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:26": {
+        "tenant_id": "26",
+        "email": "auron7@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:auron7@gmail.com": {
+        "tenant_id": "26",
+        "email": "auron7@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:27": {
+        "tenant_id": "27",
+        "email": "ronald@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "email:ronald@gmail.com": {
+        "tenant_id": "27",
+        "email": "ronald@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    },
+    "tenant:28": {
+        "tenant_id": "28",
+        "email": "poloy@gmail.com",
+        "failed_attempts": 0,
+        "locked_until": null,
+        "updated_at": "2026-04-10 14:12:14"
+    },
+    "email:poloy@gmail.com": {
+        "tenant_id": "28",
+        "email": "poloy@gmail.com",
+        "failed_attempts": 3,
+        "locked_until": "2026-04-10 14:11:23",
+        "updated_at": "2026-04-10 14:08:23"
+    }
+}

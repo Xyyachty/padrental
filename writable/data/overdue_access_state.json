@@ -1,0 +1,23 @@
+{
+    "11": {
+        "tenant_id": 11,
+        "booking_id": 11,
+        "reason": "overdue-3d",
+        "locked_at": "2026-04-10 04:43:49",
+        "cycle_token": "20260410044348",
+        "trigger_schedule_id": 92,
+        "trigger_due_date": "2026-04-06",
+        "last_synced_at": "2026-04-10 04:43:49"
+    },
+    "41": {
+        "tenant_id": 41,
+        "booking_id": 41,
+        "reason": "contract-ended",
+        "locked_at": "2026-12-15 13:57:09",
+        "cycle_token": "20261215135651",
+        "trigger_schedule_id": 0,
+        "trigger_due_date": "",
+        "trigger_end_date": "2026-10-22",
+        "last_synced_at": "2026-12-15 13:57:36"
+    }
+}

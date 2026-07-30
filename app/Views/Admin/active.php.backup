@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tenant Management - Vista Living</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'ateneo-blue': '#003A6B',
+                        'blue-sapphire': '#1B5886',
+                        'queen-blue': '#3776A1',
+                        'silver-lake': '#5293BB',
+                        'iceberg': '#6EB1D6',
+                        'baby-blue': '#89CFF1'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Page Transition */
+        body {
+            opacity: 0;
+            animation: fadeIn 0.4s ease-in forwards;
+        }
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        .page-transition {
+            opacity: 1;
+            transition: opacity 0.3s ease-out;
+        }
+        .page-transition.fade-out {
+            opacity: 0;
+        }
+        
+        .sidebar-item {
+            transition: all 0.3s ease;
+        }
+        .sidebar-item:hover {
+            background: linear-gradient(90deg, rgba(137,207,241,0.2), transparent);
+            border-left: 4px solid #89CFF1;
+        }
+        .sidebar-item.active {
+            background: linear-gradient(90deg, rgba(55,118,161,0.2), transparent);
+            border-left: 4px solid #3776A1;
+        }
+        .table-row {
+            transition: all 0.2s ease;
+        }
+        .table-row:hover {
+            background-color: rgba(110,177,214,0.1);
+        }
+        .table-row.unread {
+            background-color: rgba(110,177,214,0.15);
+            font-weight: 600;
+        }
+        .table-row.selected {
+            background-color: rgba(82,147,187,0.15);
+        }
+        .tab {
+            position: relative;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .tab.active {
+            color: #3776A1;
+        }
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background-color: #3776A1;
+        }
+        .modal {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .modal.active {
+            display: flex;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-content {
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp {
+            from { 
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to { 
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .pagination-btn {
+            transition: all 0.2s ease;
+        }
+        .pagination-btn:hover:not(:disabled) {
+            background-color: rgba(110,177,214,0.2);
+        }
+        .pagination-btn.active {
+            background-color: #3776A1;
+            color: white;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #003A6B, #5293BB);
+        }
+        .welcome-text {
+            background: linear-gradient(90deg, #003A6B, #3776A1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            margin-top: 0.5rem;
+            min-width: 200px;
+            z-index: 50;
+        }
+        .dropdown-menu.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .profile-btn {
+            transition: all 0.3s ease;
+        }
+        .profile-btn:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <aside class="w-64 gradient-bg text-white">
+            <div class="p-6">
+                <div class="flex items-center space-x-3 mb-8">
+                    <div class="w-12 h-12 rounded-lg flex items-center justify-center bg-white bg-opacity-20">
+                        <i class="fas fa-home text-2xl"></i>
+                    </div>
+                    <h1 class="text-xl font-bold">Pad Admin</h1>
+                </div>
+                
+                <nav class="space-y-2">
+                    <a href="<?= base_url('admin/dashboard') ?>" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <i class="fas fa-tachometer-alt w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="<?= base_url('admin/duedate') ?>" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <i class="fas fa-exclamation-circle w-5"></i>
+                        <span>Tenant Concerns</span>
+                    </a>
+                    <a href="<?= base_url('admin/apartmentmanagement') ?>" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <i class="fas fa-home w-5"></i>
+                        <span>Pad Management</span>
+                    </a>
+                    <a href="<?= base_url('admin/active') ?>" class="sidebar-item active flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <i class="fas fa-users w-5"></i>
+                        <span>Tenants</span>
+                    </a>
+                    <a href="<?= base_url('admin/bookings') ?>" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <i class="fas fa-calendar-check w-5"></i>
+                        <span>Bookings</span>
+                        <?php 
+                        $bookingModel = new \App\Models\BookingModel();
+                        $pendingCount = $bookingModel->getPendingCount();
+                        if ($pendingCount > 0): 
+                        ?>
+                            <span class="ml-auto bg-red-500 text-white text-xs rounded-full px-2 py-1 font-bold animate-pulse"><?= $pendingCount ?></span>
+                        <?php endif; ?>
+                    </a>
+                    <a href="<?= base_url('admin/rentals') ?>" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <i class="fas fa-file-contract w-5"></i>
+                        <span>Rentals</span>
+                    </a>
+                    <a href="<?= base_url('admin/reports') ?>" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg">
+                        <i class="fas fa-chart-bar w-5"></i>
+                        <span>Reports</span>
+                    </a>
+                </nav>
+            </div>
+            
+           
+        </aside>
+
+        <!-- Main Content -->
+        <main class="flex-1 overflow-y-auto">
+            <!-- Top Header -->
+            <header class="bg-white shadow-sm px-6 py-4">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-3xl font-bold welcome-text mb-1">Tenant Management</h2>
+                        <p class="text-gray-500 text-sm">Manage tenant concerns and access logs</p>
+                    </div>
+                    <div class="flex items-center space-x-6">
+                        <!-- Philippine Time Display -->
+                        <div class="bg-iceberg bg-opacity-30 rounded-lg px-4 py-2">
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-clock text-blue-sapphire"></i>
+                                <div>
+                                    <p class="text-sm font-semibold text-blue-sapphire" id="ph-time">00:00:00</p>
+                                    <p class="text-xs text-blue-sapphire" id="ph-date">Loading...</p>
+                                </div>
+                            </div>
+                        </div>
+                        <button class="relative text-gray-500 hover:text-blue-sapphire transition">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                        </button>
+                        
+                        <!-- Profile Dropdown -->
+                        <div class="relative">
+                            <button id="profileBtn" class="profile-btn flex items-center space-x-2 bg-iceberg bg-opacity-30 rounded-full px-3 py-2 hover:bg-opacity-40 transition">
+                                <div class="w-8 h-8 rounded-full bg-blue-sapphire flex items-center justify-center">
+                                    <i class="fas fa-user text-white text-sm"></i>
+                                </div>
+                                <i class="fas fa-chevron-down text-blue-sapphire text-xs"></i>
+                            </button>
+                            <div id="profileDropdown" class="dropdown-menu bg-white rounded-lg shadow-xl border border-gray-100">
+                                <div class="p-3 border-b border-gray-100">
+                                    <p class="font-semibold text-ateneo-blue">Admin User</p>
+                                    <p class="text-xs text-gray-500">admin@vistaliving.com</p>
+                                </div>
+                                <a href="#" class="flex items-center space-x-3 px-4 py-3 hover:bg-iceberg hover:bg-opacity-20 transition">
+                                    <i class="fas fa-user-circle text-blue-sapphire"></i>
+                                    <span class="text-sm text-gray-700">My Profile</span>
+                                </a>
+                                <a href="#" class="flex items-center space-x-3 px-4 py-3 hover:bg-iceberg hover:bg-opacity-20 transition">
+                                    <i class="fas fa-cog text-blue-sapphire"></i>
+                                    <span class="text-sm text-gray-700">Settings</span>
+                                </a>
+                                <hr class="border-gray-100">
+                                <a href="#" class="flex items-center space-x-3 px-4 py-3 hover:bg-red-50 hover:bg-opacity-50 transition">
+                                    <i class="fas fa-sign-out-alt text-red-500"></i>
+                                    <span class="text-sm text-red-500">Logout</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Tab Navigation -->
+            <div class="bg-white border-b px-6 py-3">
+                <div class="flex space-x-6">
+                    <button class="tab active px-1 py-2" onclick="showTab('concerns')">
+                        <i class="fas fa-list mr-2"></i>Tenants List
+                    </button>
+                    <button class="tab px-1 py-2" onclick="showTab('biometric')">
+                        <i class="fas fa-fingerprint mr-2"></i>Biometric Access Logs
+                    </button>
+                </div>
+            </div>
+
+            <!-- Concerns Tab Content -->
+            <div id="concerns-tab" class="tab-content active">
+                <!-- Actions Bar -->
+                <div class="bg-white px-6 py-3 border-b">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-3">
+                            <button class="text-gray-600 hover:text-blue-sapphire transition" title="Refresh">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tenants List Table -->
+                <div class="bg-white p-6">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Pad</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Contact</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Start Rent</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rent Ends</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="concernsTableBody" class="bg-white divide-y divide-gray-200">
+                                <?php if (isset($tenants) && !empty($tenants)): ?>
+                                    <?php foreach ($tenants as $tenant): ?>
+                                        <tr class="table-row">
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium text-gray-900">Pad <?= esc($tenant['pad_id']) ?></div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm font-medium text-gray-900"><?= esc($tenant['tenant_name']) ?></div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900"><?= esc($tenant['tenant_phone']) ?></div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900"><?= isset($tenant['rent_start_date']) ? date('M d, Y', strtotime($tenant['rent_start_date'])) : '-' ?></div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900"><?= isset($tenant['rent_end_date']) ? date('M d, Y', strtotime($tenant['rent_end_date'])) : '-' ?></div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <button class="text-blue-sapphire hover:text-ateneo-blue" onclick="viewTenantDetails(<?= $tenant['id'] ?>)">
+                                                    <i class="fas fa-eye"></i> View Details
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    <?php endforeach; ?>
+                                <?php else: ?>
+                                    <tr>
+                                        <td colspan="6" class="px-6 py-12 text-center text-gray-500">
+                                            <i class="fas fa-users" style="font-size: 3rem; display: block; margin-bottom: 1rem; color: #cbd5e1;"></i>
+                                            <strong>No Active Tenants</strong>
+                                            <p style="font-size: 0.875rem; margin-top: 0.5rem;">Tenants with confirmed payments will appear here</p>
+                                        </td>
+                                    </tr>
+                                <?php endif; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    <div class="flex items-center justify-between px-4 py-3 bg-white border-t border-gray-200 sm:px-6">
+                        <div class="flex-1 flex justify-between sm:hidden">
+                            <button id="mobilePrevPage" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                Previous
+                            </button>
+                            <button id="mobileNextPage" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                Next
+                            </button>
+                        </div>
+                        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                            <div>
+                                <p class="text-sm text-gray-700">
+                                    Showing <span id="concernStartItem">1</span> to <span id="concernEndItem">4</span> of <span id="concernTotalItems">4</span> results
+                                </p>
+                            </div>
+                            <div>
+                                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                                    <button id="prevPage" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <div id="concernPageNumbers" class="flex">
+                                        <!-- Page numbers will be populated by JavaScript -->
+                                    </div>
+                                    <button id="nextPage" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Biometric Tab Content -->
+            <div id="biometric-tab" class="tab-content">
+                <!-- Actions Bar -->
+                <div class="bg-white px-6 py-3 border-b">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center space-x-3">
+                            <button class="text-gray-600 hover:text-blue-sapphire transition" title="Refresh">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Biometric Table -->
+                <div class="bg-white p-6">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Log ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tenant Name</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Room</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="biometricTableBody" class="bg-white divide-y divide-gray-200">
+                                <!-- Table rows will be populated by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Biometric Pagination -->
+                    <div class="flex items-center justify-between px-4 py-3 bg-white border-t border-gray-200 sm:px-6">
+                        <div class="flex-1 flex justify-between sm:hidden">
+                            <button id="mobileBiometricPrevPage" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                Previous
+                            </button>
+                            <button id="mobileBiometricNextPage" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                                Next
+                            </button>
+                        </div>
+                        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+                            <div>
+                                <p class="text-sm text-gray-700">
+                                    Showing <span id="biometricStartItem">1</span> to <span id="biometricEndItem">10</span> of <span id="biometricTotalItems">20</span> results
+                                </p>
+                            </div>
+                            <div>
+                                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                                    <button id="biometricPrevPage" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <div id="biometricPageNumbers" class="flex">
+                                        <!-- Page numbers will be populated by JavaScript -->
+                                    </div>
+                                    <button id="biometricNextPage" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Tenant Details Modal -->
+    <div id="tenantDetailsModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50" style="display: none;">
+        <div class="modal-content bg-white rounded-xl shadow-2xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="bg-gradient-to-r from-ateneo-blue to-blue-sapphire text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <i class="fas fa-user-circle"></i> Tenant Details
+                </h3>
+                <button id="closeTenantModal" class="text-white hover:text-baby-blue transition text-2xl">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <!-- Tenant Information Card -->
+                <div class="bg-gradient-to-r from-purple-500 to-purple-700 text-white p-8 rounded-lg mb-6 text-center">
+                    <div class="w-20 h-20 bg-white rounded-full mx-auto mb-4 flex items-center justify-center">
+                        <i class="fas fa-user text-purple-600 text-4xl"></i>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2" id="modal-tenant-name">-</h2>
+                    <p class="opacity-90">
+                        <i class="fas fa-id-badge"></i> Tenant ID: <span id="modal-tenant-id">-</span>
+                    </p>
+                </div>
+
+                <!-- Information Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <!-- Contact Information -->
+                    <div class="bg-blue-50 p-6 rounded-lg border-l-4 border-blue-500">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <i class="fas fa-address-book text-blue-500"></i> Contact Information
+                        </h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs text-gray-500 uppercase font-semibold">Phone Number</label>
+                                <p class="font-semibold text-gray-900 flex items-center gap-2">
+                                    <i class="fas fa-phone text-green-500"></i>
+                                    <span id="modal-contact">-</span>
+                                </p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 uppercase font-semibold">Email Address</label>
+                                <p class="font-semibold text-gray-900 break-all flex items-center gap-2">
+                                    <i class="fas fa-envelope text-yellow-500"></i>
+                                    <span id="modal-email">-</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Rental Information -->
+                    <div class="bg-green-50 p-6 rounded-lg border-l-4 border-green-500">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <i class="fas fa-home text-green-500"></i> Rental Information
+                        </h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="text-xs text-gray-500 uppercase font-semibold">Assigned Pad</label>
+                                <p class="font-semibold text-gray-900 flex items-center gap-2">
+                                    <i class="fas fa-building text-purple-500"></i>
+                                    <span id="modal-pad">-</span>
+                                </p>
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-500 uppercase font-semibold">Status</label>
+                                <p>
+                                    <span id="modal-status" class="bg-green-500 text-white px-3 py-1 rounded-full text-sm font-semibold">Active</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Details -->
+                <div class="bg-gradient-to-r from-pink-400 to-red-400 p-6 rounded-lg mb-6">
+                    <h4 class="text-white text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-money-bill-wave"></i> Payment Details
+                    </h4>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-white bg-opacity-20 backdrop-blur p-4 rounded-lg">
+                            <label class="text-xs text-white opacity-90 block mb-2">Monthly Rate</label>
+                            <p class="text-2xl font-bold text-white" id="modal-rate">-</p>
+                        </div>
+                        <div class="bg-white bg-opacity-20 backdrop-blur p-4 rounded-lg">
+                            <label class="text-xs text-white opacity-90 block mb-2">Deposit Paid</label>
+                            <p class="text-2xl font-bold text-white" id="modal-deposit">-</p>
+                        </div>
+                        <div class="bg-white bg-opacity-20 backdrop-blur p-4 rounded-lg">
+                            <label class="text-xs text-white opacity-90 block mb-2">Next Payment</label>
+                            <p class="text-xl font-bold text-white" id="modal-payment-date">-</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Information -->
+                <div class="bg-gray-50 p-6 rounded-lg mb-6">
+                    <h4 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                        <i class="fas fa-calendar-alt text-purple-500"></i> Rental Timeline
+                    </h4>
+                    <div class="flex justify-around text-center">
+                        <div>
+                            <label class="text-xs text-gray-500 uppercase font-semibold block mb-2">Move-in Date</label>
+                            <p class="font-semibold text-gray-900 text-lg flex items-center gap-2">
+                                <i class="fas fa-calendar-check text-green-500"></i>
+                                <span id="modal-movein">-</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PIN Registration -->
+                <div class="bg-gradient-to-r from-blue-500 to-indigo-600 p-6 rounded-lg">
+                    <h4 class="text-white text-lg font-semibold mb-4 flex items-center gap-2">
+                        <i class="fas fa-key text-2xl"></i> PIN Code Registration
+                    </h4>
+                    
+                    <div class="bg-white bg-opacity-15 backdrop-blur p-6 rounded-lg">
+                        <p class="text-white text-sm mb-4">
+                            Set a 4-6 digit PIN for door access. This PIN will be sent to the Arduino for door access control.
+                        </p>
+                        <div class="flex gap-2">
+                            <input type="password" id="modal-pin-input" maxlength="6" pattern="[0-9]*" inputmode="numeric" placeholder="Enter PIN (4-6 digits)" class="flex-1 p-3 border-2 border-white border-opacity-30 rounded-lg bg-white bg-opacity-90 text-lg text-center font-bold">
+                            <button onclick="modalTogglePinVisibility()" class="bg-white bg-opacity-20 text-white px-4 rounded-lg hover:bg-opacity-30 transition">
+                                <i id="modal-pin-eye" class="fas fa-eye"></i>
+                            </button>
+                            <button onclick="adminRegisterPIN()" class="bg-green-500 text-white px-6 rounded-lg font-semibold hover:bg-green-600 transition">
+                                Set PIN
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-4 p-6 border-t">
+                <button onclick="closeTenantDetailsModal()" class="bg-gray-500 text-white px-6 py-3 rounded-lg font-semibold hover:bg-gray-600 transition">
+                    <i class="fas fa-times"></i> Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Concern Details Modal -->
+    <div id="concernModal" class="modal fixed inset-0 bg-black bg-opacity-50 items-center justify-center z-50">
+        <div class="modal-content bg-white rounded-xl shadow-2xl max-w-3xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="bg-gradient-to-r from-ateneo-blue to-blue-sapphire text-white px-6 py-4 rounded-t-xl flex justify-between items-center">
+                <h3 class="text-xl font-bold">Concern Details</h3>
+                <button id="closeModal" class="text-white hover:text-baby-blue transition">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="p-6">
+                <!-- Tenant and Concern Info -->
+                <div class="flex items-center space-x-4 mb-6 pb-6 border-b">
+                    <img id="modalTenantImage" src="" alt="Tenant" class="w-16 h-16 rounded-full">
+                    <div class="flex-1">
+                        <h4 id="modalTenantName" class="text-xl font-bold text-ateneo-blue"></h4>
+                        <p id="modalTenantId" class="text-gray-500"></p>
+                        <p id="modalTenantApartment" class="text-sm text-blue-sapphire"></p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm text-gray-500 mb-1">Concern ID</p>
+                        <p id="modalConcernId" class="font-semibold text-ateneo-blue"></p>
+                    </div>
+                </div>
+
+                <!-- Full Message -->
+                <div class="bg-iceberg bg-opacity-20 rounded-lg p-4 mb-6">
+                    <h5 class="font-semibold text-ateneo-blue mb-3 flex items-center">
+                        <i class="fas fa-comment-alt mr-2"></i>Full Message
+                    </h5>
+                    <p id="modalFullMessage" class="text-gray-700 leading-relaxed"></p>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="bg-baby-blue bg-opacity-20 rounded-lg p-4">
+                        <h5 class="font-semibold text-ateneo-blue mb-3 flex items-center">
+                            <i class="fas fa-user mr-2"></i>Contact Information
+                        </h5>
+                        <p class="text-sm mb-2"><span class="font-medium">Email:</span> <span id="modalEmail"></span></p>
+                        <p class="text-sm mb-2"><span class="font-medium">Phone:</span> <span id="modalPhone"></span></p>
+                        <p class="text-sm"><span class="font-medium">Preferred Contact:</span> <span id="modalPreferredContact"></span></p>
+                    </div>
+
+                    <div class="bg-iceberg bg-opacity-20 rounded-lg p-4">
+                        <h5 class="font-semibold text-ateneo-blue mb-3 flex items-center">
+                            <i class="fas fa-info-circle mr-2"></i>Concern Information
+                        </h5>
+                        <p class="text-sm mb-2"><span class="font-medium">Date Submitted:</span> <span id="modalDateSubmitted"></span></p>
+                        <p class="text-sm mb-2"><span class="font-medium">Status:</span> <span id="modalStatus"></span></p>
+                        <p class="text-sm"><span class="font-medium">Last Updated:</span> <span id="modalLastUpdated"></span></p>
+                    </div>
+                </div>
+
+                <!-- Actions Taken -->
+                <div class="bg-baby-blue bg-opacity-20 rounded-lg p-4 mb-6">
+                    <h5 class="font-semibold text-ateneo-blue mb-3 flex items-center">
+                        <i class="fas fa-tasks mr-2"></i>Actions Taken
+                    </h5>
+                    <div class="space-y-2" id="modalActions">
+                        <!-- Actions will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Reply Section -->
+                <div class="border-t pt-4">
+                    <h5 class="font-semibold text-ateneo-blue mb-3">Send Reply</h5>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Status Update</label>
+                            <select id="updateStatus" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-sapphire">
+                                <option value="pending">Pending</option>
+                                <option value="in-progress">In Progress</option>
+                                <option value="resolved">Resolved</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Reply Message</label>
+                            <textarea id="replyMessage" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-sapphire" placeholder="Type your reply..."></textarea>
+                        </div>
+                        <button id="sendReplyBtn" class="bg-gradient-to-r from-ateneo-blue to-blue-sapphire text-white px-4 py-2 rounded-lg hover:shadow-lg transition">
+                            <i class="fas fa-paper-plane mr-2"></i>Send Reply
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Philippine Time Display
+        function updatePhilippineTime() {
+            const now = new Date();
+            
+            // Get Philippine time (UTC+8)
+            const phTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Manila"}));
+            
+            // Format time
+            const hours = String(phTime.getHours()).padStart(2, '0');
+            const minutes = String(phTime.getMinutes()).padStart(2, '0');
+            const seconds = String(phTime.getSeconds()).padStart(2, '0');
+            const timeString = `${hours}:${minutes}:${seconds}`;
+            
+            // Format date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateString = phTime.toLocaleDateString('en-US', options);
+            
+            // Update DOM
+            document.getElementById('ph-time').textContent = timeString;
+            document.getElementById('ph-date').textContent = dateString;
+        }
+        
+        // Initial update
+        updatePhilippineTime();
+        
+        // Update every second
+        setInterval(updatePhilippineTime, 1000);
+        
+        // Profile Dropdown Toggle
+        const profileBtn = document.getElementById('profileBtn');
+        const profileDropdown = document.getElementById('profileDropdown');
+        
+        profileBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            profileDropdown.classList.toggle('show');
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', () => {
+            profileDropdown.classList.remove('show');
+        });
+        
+        // Prevent dropdown from closing when clicking inside
+        profileDropdown.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+        
+        // Tenant data
+        const concernData = {
+            <?php if (isset($tenants) && !empty($tenants)): ?>
+                <?php foreach ($tenants as $tenant): ?>
+                    <?= $tenant['id'] ?>: {
+                        tenantId: '#<?= str_pad($tenant['id'], 6, '0', STR_PAD_LEFT) ?>',
+                        tenantName: '<?= esc($tenant['tenant_name']) ?>',
+                        phone: '<?= esc($tenant['tenant_phone']) ?>',
+                        email: '<?= esc($tenant['tenant_email']) ?>',
+                        apartment: 'Pad <?= esc($tenant['pad_id']) ?>',
+                        deposit: '₱<?= number_format($tenant['deposit_amount'] ?? 0, 2) ?>',
+                        status: 'Active'
+                    },
+                <?php endforeach; ?>
+            <?php endif; ?>
+        };
+
+        // Biometric access logs data
+        const biometricData = [
+            { id: 'B-2024-001', tenantName: 'John Doe', date: '2024-12-06', time: '08:15 AM', location: 'A1', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-002', tenantName: 'Sarah Smith', date: '2024-12-06', time: '08:45 AM', location: 'B2', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-003', tenantName: 'Mike Johnson', date: '2024-12-06', time: '09:30 AM', location: 'C3', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-004', tenantName: 'Emily Davis', date: '2024-12-06', time: '10:15 AM', location: 'D4', eventType: 'Exit', status: 'Success' },
+            { id: 'B-2024-005', tenantName: 'John Doe', date: '2024-12-06', time: '11:30 AM', location: 'A1', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-006', tenantName: 'Sarah Smith', date: '2024-12-06', time: '12:45 PM', location: 'B2', eventType: 'Exit', status: 'Success' },
+            { id: 'B-2024-007', tenantName: 'Mike Johnson', date: '2024-12-06', time: '01:30 PM', location: 'C3', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-008', tenantName: 'Emily Davis', date: '2024-12-06', time: '02:15 PM', location: 'D4', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-009', tenantName: 'John Doe', date: '2024-12-06', time: '03:30 PM', location: 'A1', eventType: 'Exit', status: 'Success' },
+            { id: 'B-2024-010', tenantName: 'Sarah Smith', date: '2024-12-06', time: '04:45 PM', location: 'B2', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-011', tenantName: 'Mike Johnson', date: '2024-12-05', time: '08:15 AM', location: 'C3', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-012', tenantName: 'Emily Davis', date: '2024-12-05', time: '09:30 AM', location: 'D4', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-013', tenantName: 'John Doe', date: '2024-12-05', time: '10:45 AM', location: 'A1', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-014', tenantName: 'Sarah Smith', date: '2024-12-05', time: '11:30 AM', location: 'B2', eventType: 'Exit', status: 'Success' },
+            { id: 'B-2024-015', tenantName: 'Mike Johnson', date: '2024-12-05', time: '12:15 PM', location: 'C3', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-016', tenantName: 'Emily Davis', date: '2024-12-05', time: '01:30 PM', location: 'D4', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-017', tenantName: 'John Doe', date: '2024-12-05', time: '02:45 PM', location: 'A1', eventType: 'Exit', status: 'Success' },
+            { id: 'B-2024-018', tenantName: 'Sarah Smith', date: '2024-12-05', time: '03:30 PM', location: 'B2', eventType: 'Entry', status: 'Success' },
+            { id: 'B-2024-019', tenantName: 'Mike Johnson', date: '2024-12-05', time: '04:15 PM', location: 'C3', eventType: 'Exit', status: 'Success' },
+            { id: 'B-2024-020', tenantName: 'Emily Davis', date: '2024-12-05', time: '05:30 PM', location: 'D4', eventType: 'Exit', status: 'Success' }
+        ];
+
+        // Pagination variables for concerns
+        let concernCurrentPage = 1;
+        const concernItemsPerPage = 4;
+        const concernTotalItems = Object.keys(concernData).length;
+        const concernTotalPages = Math.ceil(concernTotalItems / concernItemsPerPage);
+
+        // Pagination variables for biometric logs
+        let biometricCurrentPage = 1;
+        const biometricItemsPerPage = 10;
+        const biometricTotalItems = biometricData.length;
+        const biometricTotalPages = Math.ceil(biometricTotalItems / biometricItemsPerPage);
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderConcernsTable();
+            renderBiometricTable();
+            setupEventListeners();
+        });
+
+        // Render concerns table
+        function renderConcernsTable() {
+            const tableBody = document.getElementById('concernsTableBody');
+            tableBody.innerHTML = '';
+
+            const start = (concernCurrentPage - 1) * concernItemsPerPage;
+            const end = start + concernItemsPerPage;
+            const pageData = Object.keys(concernData).slice(start, end);
+
+            pageData.forEach(id => {
+                const tenant = concernData[id];
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${tenant.tenantId}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${tenant.tenantName}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${tenant.phone}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${tenant.email}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${tenant.apartment}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            tenant.status === 'Active' ? 'bg-green-100 text-green-800' : 
+                            tenant.status === 'Inactive' ? 'bg-red-100 text-red-800' : 
+                            'bg-yellow-100 text-yellow-800'
+                        }">
+                            ${tenant.status}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button class="text-blue-sapphire hover:text-ateneo-blue view-concern" data-id="${id}">
+                            <i class="fas fa-eye"></i> View Details
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+
+            updateConcernPagination();
+        }
+
+        // Render biometric table
+        function renderBiometricTable() {
+            const tableBody = document.getElementById('biometricTableBody');
+            tableBody.innerHTML = '';
+
+            const start = (biometricCurrentPage - 1) * biometricItemsPerPage;
+            const end = start + biometricItemsPerPage;
+            const pageData = biometricData.slice(start, end);
+
+            pageData.forEach(log => {
+                const row = document.createElement('tr');
+                row.className = 'table-row';
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm font-medium text-gray-900">${log.id}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${log.tenantName}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${log.date}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${log.time}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">${log.location}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                            log.status === 'Success' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'
+                        }">
+                            ${log.status}
+                        </span>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+
+            updateBiometricPagination();
+        }
+
+        // Update concerns pagination
+        function updateConcernPagination() {
+            const startItem = (concernCurrentPage - 1) * concernItemsPerPage + 1;
+            const endItem = Math.min(concernCurrentPage * concernItemsPerPage, concernTotalItems);
+            
+            document.getElementById('concernStartItem').textContent = startItem;
+            document.getElementById('concernEndItem').textContent = endItem;
+            document.getElementById('concernTotalItems').textContent = concernTotalItems;
+            
+            // Update page numbers
+            const pageNumbers = document.getElementById('concernPageNumbers');
+            pageNumbers.innerHTML = '';
+            
+            for (let i = 1; i <= concernTotalPages; i++) {
+                const button = document.createElement('button');
+                button.className = `pagination-btn relative inline-flex items-center px-4 py-2 border ${
+                    i === concernCurrentPage ? 'z-10 bg-queen-blue border-queen-blue text-white' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                }`;
+                button.textContent = i;
+                button.addEventListener('click', () => {
+                    concernCurrentPage = i;
+                    renderConcernsTable();
+                });
+                pageNumbers.appendChild(button);
+            }
+            
+            // Update prev/next buttons
+            document.getElementById('prevPage').disabled = concernCurrentPage === 1;
+            document.getElementById('nextPage').disabled = concernCurrentPage === concernTotalPages;
+            document.getElementById('mobilePrevPage').disabled = concernCurrentPage === 1;
+            document.getElementById('mobileNextPage').disabled = concernCurrentPage === concernTotalPages;
+        }
+
+        // Update biometric pagination
+        function updateBiometricPagination() {
+            const startItem = (biometricCurrentPage - 1) * biometricItemsPerPage + 1;
+            const endItem = Math.min(biometricCurrentPage * biometricItemsPerPage, biometricTotalItems);
+            
+            document.getElementById('biometricStartItem').textContent = startItem;
+            document.getElementById('biometricEndItem').textContent = endItem;
+            document.getElementById('biometricTotalItems').textContent = biometricTotalItems;
+            
+            // Update page numbers
+            const pageNumbers = document.getElementById('biometricPageNumbers');
+            pageNumbers.innerHTML = '';
+            
+            for (let i = 1; i <= biometricTotalPages; i++) {
+                const button = document.createElement('button');
+                button.className = `pagination-btn relative inline-flex items-center px-4 py-2 border ${
+                    i === biometricCurrentPage ? 'z-10 bg-queen-blue border-queen-blue text-white' : 'bg-white border-gray-300 text-gray-500 hover:bg-gray-50'
+                }`;
+                button.textContent = i;
+                button.addEventListener('click', () => {
+                    biometricCurrentPage = i;
+                    renderBiometricTable();
+                });
+                pageNumbers.appendChild(button);
+            }
+            
+            // Update prev/next buttons
+            document.getElementById('biometricPrevPage').disabled = biometricCurrentPage === 1;
+            document.getElementById('biometricNextPage').disabled = biometricCurrentPage === biometricTotalPages;
+            document.getElementById('mobileBiometricPrevPage').disabled = biometricCurrentPage === 1;
+            document.getElementById('mobileBiometricNextPage').disabled = biometricCurrentPage === biometricTotalPages;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.getAttribute('onclick').match(/'([^']+)'/)[1];
+                    showTab(tabName);
+                });
+            });
+
+            // Concerns pagination
+            document.getElementById('prevPage').addEventListener('click', () => {
+                if (concernCurrentPage > 1) {
+                    concernCurrentPage--;
+                    renderConcernsTable();
+                }
+            });
+            
+            document.getElementById('nextPage').addEventListener('click', () => {
+                if (concernCurrentPage < concernTotalPages) {
+                    concernCurrentPage++;
+                    renderConcernsTable();
+                }
+            });
+            
+            document.getElementById('mobilePrevPage').addEventListener('click', () => {
+                if (concernCurrentPage > 1) {
+                    concernCurrentPage--;
+                    renderConcernsTable();
+                }
+            });
+            
+            document.getElementById('mobileNextPage').addEventListener('click', () => {
+                if (concernCurrentPage < concernTotalPages) {
+                    concernCurrentPage++;
+                    renderConcernsTable();
+                }
+            });
+
+            // Biometric pagination
+            document.getElementById('biometricPrevPage').addEventListener('click', () => {
+                if (biometricCurrentPage > 1) {
+                    biometricCurrentPage--;
+                    renderBiometricTable();
+                }
+            });
+            
+            document.getElementById('biometricNextPage').addEventListener('click', () => {
+                if (biometricCurrentPage < biometricTotalPages) {
+                    biometricCurrentPage++;
+                    renderBiometricTable();
+                }
+            });
+            
+            document.getElementById('mobileBiometricPrevPage').addEventListener('click', () => {
+                if (biometricCurrentPage > 1) {
+                    biometricCurrentPage--;
+                    renderBiometricTable();
+                }
+            });
+            
+            document.getElementById('mobileBiometricNextPage').addEventListener('click', () => {
+                if (biometricCurrentPage < biometricTotalPages) {
+                    biometricCurrentPage++;
+                    renderBiometricTable();
+                }
+            });
+
+            // View concern details
+            document.querySelectorAll('.view-concern').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    showConcernModal(id);
+                });
+            });
+
+            // Close modal
+            document.getElementById('closeModal').addEventListener('click', function() {
+                document.getElementById('concernModal').classList.remove('active');
+            });
+
+            // Send reply
+            document.getElementById('sendReplyBtn').addEventListener('click', function() {
+                const status = document.getElementById('updateStatus').value;
+                const message = document.getElementById('replyMessage').value;
+                
+                if (message.trim() === '') {
+                    alert('Please enter a reply message');
+                    return;
+                }
+                
+                // In a real application, this would send the data to the server
+                alert(`Reply sent with status: ${status}`);
+                document.getElementById('replyMessage').value = '';
+                document.getElementById('concernModal').classList.remove('active');
+            });
+        }
+
+        // Show concern modal
+        function showConcernModal(id) {
+            const concern = concernData[id];
+            
+            document.getElementById('modalTenantImage').src = concern.image;
+            document.getElementById('modalTenantName').textContent = concern.tenantName;
+            document.getElementById('modalTenantId').textContent = concern.tenantId;
+            document.getElementById('modalTenantApartment').textContent = concern.apartment;
+            document.getElementById('modalConcernId').textContent = concern.concernId;
+            document.getElementById('modalFullMessage').textContent = concern.fullMessage;
+            document.getElementById('modalEmail').textContent = concern.email;
+            document.getElementById('modalPhone').textContent = concern.phone;
+            document.getElementById('modalPreferredContact').textContent = concern.preferredContact;
+            document.getElementById('modalDateSubmitted').textContent = concern.dateSubmitted;
+            document.getElementById('modalStatus').textContent = concern.status;
+            document.getElementById('modalLastUpdated').textContent = concern.lastUpdated;
+            
+            // Set status dropdown
+            const statusSelect = document.getElementById('updateStatus');
+            if (concern.status === 'Pending') {
+                statusSelect.value = 'pending';
+            } else if (concern.status === 'In Progress') {
+                statusSelect.value = 'in-progress';
+            } else {
+                statusSelect.value = 'resolved';
+            }
+            
+            // Populate actions
+            const actionsContainer = document.getElementById('modalActions');
+            actionsContainer.innerHTML = '';
+            
+            concern.actions.forEach(action => {
+                const actionDiv = document.createElement('div');
+                actionDiv.className = 'flex items-start space-x-2';
+                actionDiv.innerHTML = `
+                    <i class="fas fa-check-circle text-green-500 mt-0.5"></i>
+                    <div>
+                        <p class="text-sm text-gray-700">${action.note}</p>
+                        <p class="text-xs text-gray-500">${action.date} by ${action.by}</p>
+                    </div>
+                `;
+                actionsContainer.appendChild(actionDiv);
+            });
+            
+            document.getElementById('concernModal').classList.add('active');
+        }
+
+        // Switch tabs
+        function showTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+        
+        let currentTenantId = null; // Track selected tenant for PIN registration
+
+        function viewTenantDetails(tenantId) {
+            currentTenantId = tenantId; // Store for PIN registration
+            
+            // Get tenant data
+            const tenant = concernData[tenantId];
+            if (!tenant) {
+                alert(`Tenant not found: ${tenantId}`);
+                return;
+            }
+            
+            // Populate modal with tenant data
+            document.getElementById('modal-tenant-name').textContent = tenant.tenantName;
+            document.getElementById('modal-tenant-id').textContent = tenant.tenantId;
+            document.getElementById('modal-contact').textContent = tenant.phone;
+            document.getElementById('modal-email').textContent = tenant.email;
+            document.getElementById('modal-pad').textContent = tenant.apartment;
+            document.getElementById('modal-status').textContent = tenant.status;
+            
+            // Format currency
+            const formattedDeposit = tenant.deposit;
+            document.getElementById('modal-rate').textContent = '₱10,000'; // Default for now
+            document.getElementById('modal-deposit').textContent = formattedDeposit;
+            document.getElementById('modal-payment-date').textContent = 'Mar 2026'; // Default for now
+            document.getElementById('modal-movein').textContent = new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+            
+            // Show modal
+            const modal = document.getElementById('tenantDetailsModal');
+            modal.style.display = 'flex';
+        }
+        
+        function closeTenantDetailsModal() {
+            const modal = document.getElementById('tenantDetailsModal');
+            modal.style.display = 'none';
+        }
+        
+        // Close tenant modal
+        document.getElementById('closeTenantModal').addEventListener('click', closeTenantDetailsModal);
+
+        // Toggle PIN visibility
+        function modalTogglePinVisibility() {
+            const pinInput = document.getElementById('modal-pin-input');
+            const eyeIcon = document.getElementById('modal-pin-eye');
+            
+            if (pinInput.type === 'password') {
+                pinInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                pinInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        }
+        
+        // Register PIN with Arduino
+        function adminRegisterPIN() {
+            if (!currentTenantId) {
+                alert('No tenant selected');
+                return;
+            }
+
+            const pin = document.getElementById('modal-pin-input').value;
+            
+            // Validate PIN
+            if (!pin || pin.length < 4 || pin.length > 6) {
+                alert('PIN must be 4-6 digits');
+                return;
+            }
+            
+            if (!/^\d+$/.test(pin)) {
+                alert('PIN must contain only numbers');
+                return;
+            }
+
+            // Get tenant data
+            const tenant = concernData[currentTenantId];
+            if (!tenant) {
+                alert('Tenant data not found');
+                return;
+            }
+
+            // Send to Arduino
+            const registerBtn = event.target;
+            registerBtn.disabled = true;
+            registerBtn.textContent = 'Sending to Arduino...';
+
+            fetch('<?= base_url('staff/register-pin') ?>', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    tenant_id: currentTenantId,
+                    tenant_name: tenant.tenantName,
+                    pad_id: tenant.apartment,
+                    pin: pin
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                registerBtn.disabled = false;
+                registerBtn.textContent = 'Set PIN';
+
+                if (data.success) {
+                    alert('PIN registered successfully!\n' + 
+                          'Tenant: ' + tenant.tenantName + '\n' +
+                          'Pad: ' + tenant.apartment + '\n' +
+                          'Arduino: ' + (data.arduino_status || 'Connected'));
+                    document.getElementById('modal-pin-input').value = '';
+                } else {
+                    alert('Failed to register PIN: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                registerBtn.disabled = false;
+                registerBtn.textContent = 'Set PIN';
+                alert('Error connecting to server: ' + error.message);
+            });
+        }
+    </script>
+
+    <script>
+        // Smooth page transitions
+        document.addEventListener('DOMContentLoaded', function() {
+            const links = document.querySelectorAll('a[href]');
+            const body = document.body;
+            
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    const href = this.getAttribute('href');
+                    
+                    // Skip if it's a hash link or external link
+                    if (href.startsWith('#') || href.startsWith('http') || this.target === '_blank') {
+                        return;
+                    }
+                    
+                    e.preventDefault();
+                    body.style.opacity = '0';
+                    
+                    setTimeout(() => {
+                        window.location.href = href;
+                    }, 300);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
